@@ -246,29 +246,6 @@
     }
 
     .topbar-actions { display: flex; align-items: center; gap: 8px; }
-    .lang {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      height: 34px;
-      padding: 0 8px 0 6px;
-      border: 1px solid var(--stroke-2);
-      border-radius: var(--radius-sm);
-      background: var(--panel-2);
-      color: var(--muted);
-    }
-    .lang:hover { border-color: var(--one-border-strong); color: var(--text); }
-    .lang .material-symbols-outlined { font-size: 19px; }
-    .lang select {
-      border: 0;
-      padding: 0 18px 0 0;
-      width: auto;
-      background-color: transparent;
-      background-position: right 0 center;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 500;
-    }
     .icon-btn {
       width: 36px;
       height: 36px;
@@ -285,6 +262,8 @@
     .icon-btn:active:not(:disabled) { background: var(--one-control-pressed); }
     .icon-btn:disabled { color: var(--one-fg-disabled); cursor: not-allowed; }
     .icon-btn.on { background: var(--one-accent); color: var(--one-accent-on); }
+    .icon-btn > .material-symbols-outlined, .seg button > .material-symbols-outlined { pointer-events: none; max-width: 1em; overflow: hidden; }
+    .control-symbol { font-size: 20px; line-height: 1; }
     .theme-icon { width: 21px; height: 21px; transition: transform 0.35s ease; }
     [data-theme="light"] .theme-icon { transform: rotate(180deg); }
 
@@ -750,6 +729,16 @@
       gap: 14px;
     }
     .modal-card.wide { width: min(860px, 100%); }
+    .modal-card { max-height: 90vh; overflow: auto; }
+    .archive-cameras { max-height: 240px; overflow: auto; }
+    .archive-cameras fieldset, .group-picks { border: 0; padding: 0; margin: 0; }
+    .archive-cameras fieldset + fieldset { margin-top: 12px; }
+    .archive-cameras legend, .group-picks legend { margin-bottom: 6px; }
+    [data-layout-window] .workspace[data-view="monitor"] { grid-template-columns: minmax(0, 1fr); }
+    [data-layout-window] .app { grid-template-rows: auto minmax(0, 1fr); }
+    [data-layout-window] #panelSites, [data-layout-window] #panelSide,
+    [data-layout-window] .topbar, [data-layout-window] #statusbar,
+    [data-layout-window] #openLayoutWindow { display: none; }
     .modal-card h3 { font: var(--one-type-heading-md); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -838,14 +827,6 @@
       </nav>
 
       <div class="topbar-actions">
-        <label class="lang" for="langSelect">
-          <span class="material-symbols-outlined" aria-hidden="true">language</span>
-          <select id="langSelect" data-i18n-skip aria-label="Язык интерфейса" title="Язык интерфейса">
-            <option value="ru">Русский</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-
         <button type="button" class="icon-btn theme-btn" id="themeToggle" title="Тёмная тема" aria-label="Тёмная тема">
           <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
             <g stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
@@ -923,6 +904,9 @@
                 <button type="button" data-mode="live">Живое видео</button>
                 <button type="button" data-mode="archive">Архив</button>
               </div>
+              <button type="button" class="icon-btn" id="openLayoutWindow" title="Открыть раскладку во втором окне" aria-label="Открыть раскладку во втором окне">
+                <span class="control-symbol" aria-hidden="true">↗</span>
+              </button>
             </div>
           </header>
           <div class="panel-b stage-body" id="stageBody" data-mode="live">
@@ -932,6 +916,7 @@
                 <span class="material-symbols-outlined">play_arrow</span>
               </button>
               <span class="tl-time" id="tlTime">--:--:--</span>
+              <input type="date" id="tlDate" aria-label="Дата архива" />
               <div class="tl-track" id="tlTrack" title="Щёлкните, чтобы перейти к моменту архива">
                 <div class="tl-rail"></div>
                 <div id="tlSegments"></div>
@@ -989,35 +974,35 @@
   <div class="modal" id="modalArchive" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalArchiveTitle">
       <h3 id="modalArchiveTitle">Перехват архива</h3>
-      <p class="muted" id="archiveCamLabel"></p>
+      <p class="muted">Фрагменты копируются в СРВИ и скрываются на объектах после сверки.</p>
+      <div class="archive-cameras checks" id="archiveCameras"></div>
+      <p class="muted" id="archTimeZone"></p>
       <div class="grid2">
         <label class="field">С
-          <input type="time" id="archFrom" step="60" />
+          <input type="datetime-local" id="archFrom" step="60" />
         </label>
         <label class="field">По
-          <input type="time" id="archTo" step="60" />
+          <input type="datetime-local" id="archTo" step="60" />
         </label>
       </div>
-      <div class="radios">
-        <label><input type="radio" name="archMode" value="hide" checked />
-          <span>Скрыть на объекте
-            <small>Фрагмент копируется в СРВИ, на объекте защищается от перезаписи и скрывается. Возврат — мгновенный.</small>
-          </span>
-        </label>
-        <label><input type="radio" name="archMode" value="remove" />
-          <span>Изъять с объекта
-            <small>После копирования и сверки фрагмент удаляется на объекте. Возврат — обратной передачей по каналу.</small>
-          </span>
-        </label>
-      </div>
-      <label class="field">Основание (хранится только в СРВИ)
-        <textarea id="archReason" placeholder="Номер запроса, материала проверки или поручения"></textarea>
-      </label>
+      <div id="archiveReason"></div>
+      <p class="note warn" id="archiveError" role="alert" hidden></p>
       <div class="modal-actions">
         <button type="button" class="btn ghost" data-close="modalArchive">Отмена</button>
         <button type="button" class="btn srvi" id="archConfirm">
           <span class="material-symbols-outlined">move_down</span>Перехватить архив
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalConfirm" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle"></h3>
+      <ul class="stack" id="confirmDetails"></ul>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-close="modalConfirm">Отмена</button>
+        <button type="button" class="btn srvi" id="confirmAction"></button>
       </div>
     </div>
   </div>
@@ -1079,6 +1064,9 @@
   <div class="modal" id="modalSiteView" hidden>
     <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="modalSiteViewTitle">
       <h3 id="modalSiteViewTitle">Что видит оператор объекта</h3>
+      <label class="field">Группа на объекте
+        <select id="siteViewGroup"></select>
+      </label>
       <p class="muted" id="siteViewNote"></p>
       <div class="site-view" id="siteViewBody"></div>
       <div class="note neutral"><span class="material-symbols-outlined">visibility_off</span>
@@ -1473,6 +1461,7 @@
     const $ = (id) => document.getElementById(id);
     const locale = () => (LANGS.find((l) => l.id === LANG) || LANGS[0]).locale;
     const fmtTime = (d, sec) => new Date(d).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit", second: sec ? "2-digit" : undefined, hour12: false });
+    const fmtDateTime = (ms) => new Date(ms).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" });
     const fmtNum = (n, digits = 1) => n.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
     /* ===================== Демо-данные ===================== */
@@ -1509,6 +1498,8 @@
     const WATCH = new Set(["Е777КХ 750", "Т318НУ 77"]);
     const PEOPLE = ["Петров И. В.", "Кузнецова Е. А.", "Орлов Д. С."];
     const REASONS = ["Запрос УМВД № 4/1187", "Поручение следователя № 112-ск", "Материал проверки КУСП 3341"];
+    const REASON_TYPES = { request: "Запрос", order: "Поручение", case: "Материал проверки" };
+    const SITE_GROUPS = { dispatch: "Дежурная смена", security: "Служба охраны", service: "Техническая служба" };
     const ROLES = [
       { id: "operator", name: "Оператор", hint: "видео, архив, PTZ, события" },
       { id: "senior", name: "Старший оператор", hint: "+ перехват и архив в СРВИ" },
@@ -1525,9 +1516,19 @@
     const cam = (id) => CAMERAS.find((c) => c.id === id);
     const site = (id) => SITES.find((s) => s.id === id);
     const MIN = 60 * 1000;
-    const dayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+    const dayStart = (ms = Date.now()) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+    const nextDay = (ms) => { const d = new Date(ms); d.setDate(d.getDate() + 1); return d.getTime(); };
     const atTime = (hhmm) => { const [h, m] = hhmm.split(":").map(Number); return dayStart() + (h * 60 + m) * MIN; };
     const toHHMM = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const dateInputValue = (ms) => {
+      const d = new Date(ms);
+      return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    };
+    const dateTimeInputValue = (ms) => dateInputValue(ms) + "T" + toHHMM(ms);
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const PTZ_SESSION_MINUTES = 5;
+    const PTZ_EXTENSION_MINUTES = 30;
+    let nextOperationId = 2;
 
     function seedState() {
       const now = Date.now();
@@ -1543,13 +1544,13 @@
         archiveTime: now - 35 * MIN,
         playing: false,
         ptzView: {},
-        ptzLock: null,
+        ptzSessions: {},
         layoutOnly: false,
         restrictions: [
-          { id: "r1", cam: "c32", live: true, archive: false, ptz: true, who: "all", until: now + 47 * MIN, reason: REASONS[0], by: PEOPLE[0], subs: 2, at: now - 13 * MIN }
+          { id: "r1", cam: "c32", live: true, archive: false, groups: ["dispatch", "security"], until: now + 47 * MIN, reason: REASONS[0], by: PEOPLE[0], subs: 2, at: now - 13 * MIN }
         ],
         archives: [
-          { id: "a1", cam: "c34", from: atTime("08:12"), to: atTime("08:40"), mode: "hide", status: "hidden", progress: 100, reason: REASONS[1], by: PEOPLE[1] }
+          { id: "a1", batch: "1", cam: "c34", from: now - 120 * MIN, to: now - 92 * MIN, status: "hidden", progress: 100, reason: REASONS[1], by: PEOPLE[1] }
         ],
         jobs: [
           { id: "j1", type: "backup", site: "s3", cams: "all", schedule: "night", limit: 4, status: "done", progress: 100, gb: 186 },
@@ -1595,7 +1596,8 @@
     function seedAudit() {
       const now = Date.now();
       log("Вход в СРВИ", "", PEOPLE[0], now - 95 * MIN);
-      log("Перехват архива ", { cam: "c34", from: atTime("08:12"), to: atTime("08:40") }, PEOPLE[1], now - 62 * MIN);
+      const archived = state.archives[0];
+      log("Перехват архива", { cam: archived.cam, from: archived.from, to: archived.to }, PEOPLE[1], now - 62 * MIN);
       log("Задание архива", { job: "j2" }, PEOPLE[2], now - 41 * MIN);
       log("Перехват камеры", { cam: "c32" }, PEOPLE[0], now - 13 * MIN);
       log("Вход в СРВИ", "", undefined, now - 6 * MIN);
@@ -1605,7 +1607,8 @@
 
     function auditObject(o) {
       if (!o) return "";
-      if (o.cam && o.from) return L(cam(o.cam).name) + " · " + toHHMM(o.from) + "–" + toHHMM(o.to);
+      if (o.cam && o.from) return L(cam(o.cam).name) + " · " + fmtDateTime(o.from) + " — " + fmtDateTime(o.to);
+      if (o.cam && o.groups) return [L(cam(o.cam).name), groupNames(o.groups), o.until && fmtDateTime(o.until), o.reason].filter(Boolean).join(" · ");
       if (o.cam) return L(cam(o.cam).name);
       if (o.job) return jobTitle(state.jobs.find((j) => j.id === o.job) || { type: "selective", site: "s1" });
       if (o.role) return t(ROLES.find((r) => r.id === o.role).name);
@@ -1679,8 +1682,13 @@
       return out;
     }
 
-    const restrictionOf = (camId) => state.restrictions.find((r) => r.cam === camId);
-    const hiddenIntervals = (camId) => state.archives.filter((a) => a.cam === camId && ["hidden", "removed", "copy", "verify"].includes(a.status));
+    const restrictionOf = (camId) => state.restrictions.find((r) => r.cam === camId && r.until > Date.now());
+    const hiddenIntervals = (camId) => state.archives.filter((a) => a.cam === camId && ["hidden", "returning"].includes(a.status));
+    const groupNames = (groups) => groups.map((id) => SITE_GROUPS[id]).join(", ");
+    const activePtzSession = (id) => state.ptzSessions[id]?.until > Date.now() ? state.ptzSessions[id] : null;
+    const ptzPriority = { operator: 1, admin: 1, senior: 2 };
+    const ptzAvailable = (c) => c?.type === "ptz" && can("monitor") && state.mode === "live" && site(c.site).link !== "offline";
+    const ptzCanTake = (session) => !session || session.role === state.role || ptzPriority[state.role] > ptzPriority[session.role];
 
     /* ===================== Статичные тексты разметки ===================== */
     const STATIC = { text: [], attr: [] };
@@ -1726,8 +1734,6 @@
     function applyLang(id) {
       LANG = LANGS.some((l) => l.id === id) ? id : "ru";
       document.documentElement.lang = LANG;
-      try { localStorage.setItem("srvi-lang", LANG); } catch (e) { /* приватный режим */ }
-      if ($("langSelect").value !== LANG) $("langSelect").value = LANG;
       applyStatic();
       applyTheme(state.theme);
       renderAll();
@@ -1848,10 +1854,10 @@
       } else {
         body = `<div style="position:absolute;inset:0;transform:translate(${pv.pan}px,${pv.tilt}px) scale(${pv.zoom});transition:transform .4s ease" class="${archive && !state.playing ? "paused" : ""}">${sceneSvg(c.scene, seedOf(id))}</div><div class="scan"></div>`;
       }
-      const inHidden = archive && hiddenIntervals(id).some((a) => ts >= a.from && ts <= a.to);
+      const inHidden = !opts.plain && archive && hiddenIntervals(id).some((a) => ts >= a.from && ts < a.to);
       const tags = [];
       if (s.link !== "offline") tags.push(archive ? `<span class="tag arch">${t("АРХИВ")}</span>` : `<span class="tag live">${t("LIVE")}</span>`);
-      if (r && !opts.plain) tags.push(`<span class="tag srvi"><span class="material-symbols-outlined">shield_lock</span>${t("ПЕРЕХВАТ")}</span>`);
+      if (r && !r.pending && !opts.plain) tags.push(`<span class="tag srvi"><span class="material-symbols-outlined">shield_lock</span>ОГРАНИЧЕН</span>`);
       const lowTag = st && st.low && s.link !== "offline" && !opts.plain ? `<span class="tag low">${t("НИЗКИЙ ПОТОК")}</span>` : "";
       const hiddenNote = inHidden ? `<div class="tile-empty" style="background:rgba(60,20,90,.55)"><div><span class="material-symbols-outlined">shield_lock</span>${t("Фрагмент перехвачен")}<br><span>${t("Воспроизводится копия из архива СРВИ")}</span></div></div>` : "";
       return `<button type="button" class="tile ${id === state.selected && !opts.plain ? "selected" : ""} ${opts.cls || ""}" data-idx="${idx}" data-cam="${id}">
@@ -1879,15 +1885,20 @@
 
     function renderTimeline() {
       if (state.mode !== "archive") return;
-      const start = dayStart();
-      const span = 24 * 60 * MIN;
+      const start = dayStart(state.archiveTime);
+      const end = nextDay(start);
+      const span = end - start;
       const now = Date.now();
       const pos = (ms) => ((ms - start) / span) * 100;
       const sel = state.selected;
-      let segs = `<div class="tl-rec" style="left:0;width:${pos(now)}%"></div>`;
+      $("tlDate").value = dateInputValue(start);
+      $("tlDate").max = dateInputValue(now);
+      let segs = `<div class="tl-rec" style="left:0;width:${pos(Math.min(now, end))}%"></div>`;
       if (sel) {
         hiddenIntervals(sel).forEach((a) => {
-          segs += `<div class="tl-hidden" style="left:${pos(a.from)}%;width:${Math.max(0.6, pos(a.to) - pos(a.from))}%" title="${esc(t("Фрагмент перехвачен"))} ${toHHMM(a.from)}–${toHHMM(a.to)}"></div>`;
+          const from = Math.max(a.from, start);
+          const to = Math.min(a.to, end);
+          if (from < to) segs += `<div class="tl-hidden" style="left:${pos(from)}%;width:${pos(to) - pos(from)}%" title="Фрагмент перехвачен · ${fmtDateTime(a.from)} — ${fmtDateTime(a.to)}"></div>`;
         });
       }
       $("tlSegments").innerHTML = segs;
@@ -1901,6 +1912,8 @@
     }
 
     function renderSide() {
+      document.querySelector('#sideSeg [data-tab="intercept"]').hidden = !can("intercept");
+      if (state.tab === "intercept" && !can("intercept")) state.tab = "control";
       document.querySelectorAll("#sideSeg button").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
       const c = cam(state.selected);
       if (!c) {
@@ -1913,7 +1926,9 @@
       const r = restrictionOf(c.id);
       $("sideTitle").textContent = L(c.name);
       $("sideTitle").title = L(c.name);
-      $("sideBadges").innerHTML = r ? `<span class="badge srvi"><span class="material-symbols-outlined">shield_lock</span>${t("ПЕРЕХВАТ")}</span>` : "";
+      $("sideBadges").innerHTML = r
+        ? `<span class="badge ${r.pending ? "neutral" : "srvi"}">${r.pending ? "Ожидает связи" : "Доступ ограничен"}</span>`
+        : "";
       if (state.tab === "control") $("sideBody").innerHTML = sideControl(c, s);
       else if (state.tab === "intercept") $("sideBody").innerHTML = sideIntercept(c, s, r);
       else $("sideBody").innerHTML = sideEvents();
@@ -1928,33 +1943,36 @@
           <dt>${t("Тип")}</dt><dd>${esc(camTypeLabel(c))}</dd>
           <dt>${t("Поток")}</dt><dd>${s.link === "offline" ? "—" : inLayout ? t(st.low ? "низкий" : "высокий") : "—"}</dd>
           <dt>${t("Зрителей СРВИ")}</dt><dd>${inLayout ? 1 + (seedOf(c.id) % 3) : 0}</dd>
-          <dt>${t("Пользователей объекта смотрят")}</dt><dd>${restrictionOf(c.id) && restrictionOf(c.id).live ? 0 : c.viewers}</dd>
+          <dt>${t("Пользователей объекта смотрят")}</dt><dd>${c.viewers - (restrictionOf(c.id)?.subs || 0)}</dd>
         </dl></div>`;
       if (c.type !== "ptz") {
         return info + `<div class="section"><h3><span class="material-symbols-outlined">control_camera</span>${t("Управление PTZ")}</h3><p class="note neutral"><span class="material-symbols-outlined">block</span><span>${t("Камера без поворотного устройства")}</span></p></div>`;
       }
-      const offline = s.link === "offline";
-      const locked = state.ptzLock && state.ptzLock.cam === c.id && state.ptzLock.until > Date.now();
-      const status = locked
-        ? `<span class="badge srvi"><span class="material-symbols-outlined">lock</span>${t("Закреплено за СРВИ до {time}", { time: fmtTime(state.ptzLock.until) })}</span>`
-        : `<span class="badge info">${t(state.ptzActive === c.id ? "Управление у вас" : "Сессия свободна")}</span>`;
-      const dis = offline ? "disabled" : "";
-      const btn = (dir, icon, label) => `<button type="button" class="icon-btn" data-ptz="${dir}" title="${esc(t(label))}" aria-label="${esc(t(label))}" ${dis}><span class="material-symbols-outlined">${icon}</span></button>`;
+      const session = activePtzSession(c.id);
+      const owned = session?.role === state.role;
+      const available = ptzAvailable(c);
+      const status = session
+        ? `<span class="badge srvi">${owned ? "Ваша сессия" : ROLES.find((r) => r.id === session.role).name} · до ${fmtDateTime(session.until)}</span>`
+        : '<span class="badge info">Сессия свободна</span>';
+      const dis = available && ptzCanTake(session) ? "" : "disabled";
+      const btn = (dir, symbol, label) => `<button type="button" class="icon-btn" data-ptz="${dir}" title="${esc(t(label))}" aria-label="${esc(t(label))}" ${dis}><span class="control-symbol" aria-hidden="true">${symbol}</span></button>`;
       return info + `<div class="section stack"><h3><span class="material-symbols-outlined">control_camera</span>${t("Управление PTZ")}</h3>
         <div class="row between wrap">${status}
-          <button type="button" class="btn outline small" id="ptzLockBtn" ${dis}>
-            <span class="material-symbols-outlined">${locked ? "lock_open" : "lock"}</span>${t(locked ? "Снять закрепление" : "Закрепить на 30 мин")}
-          </button>
+          ${owned ? `<div class="row wrap">
+            <button type="button" class="btn outline small" id="ptzExtend" ${available ? "" : "disabled"}>Продлить на 30 мин</button>
+            <button type="button" class="btn outline small" id="ptzEnd">Завершить сессию</button>
+          </div>` : ""}
         </div>
+        ${state.mode === "archive" ? '<p class="note neutral">Управление PTZ доступно в режиме живого видео.</p>' : ""}
         <div class="row" style="gap:16px;align-items:flex-start">
           <div class="ptz-pad">
-            <span></span>${btn("up", "keyboard_arrow_up", "Вверх")}<span></span>
-            ${btn("left", "keyboard_arrow_left", "Влево")}
-            <button type="button" class="icon-btn" data-ptz="home" title="${esc(t("Домой"))}" aria-label="${esc(t("Домой"))}" ${dis}><span class="material-symbols-outlined">home</span></button>
-            ${btn("right", "keyboard_arrow_right", "Вправо")}
-            <span></span>${btn("down", "keyboard_arrow_down", "Вниз")}<span></span>
+            <span></span>${btn("up", "↑", "Вверх")}<span></span>
+            ${btn("left", "←", "Влево")}
+            ${btn("home", "⌂", "Домой")}
+            ${btn("right", "→", "Вправо")}
+            <span></span>${btn("down", "↓", "Вниз")}<span></span>
           </div>
-          <div class="ptz-side">${btn("in", "zoom_in", "Приблизить")}${btn("out", "zoom_out", "Отдалить")}</div>
+          <div class="ptz-side">${btn("in", "+", "Приблизить")}${btn("out", "−", "Отдалить")}</div>
         </div>
         <div class="field">${t("Пресеты")}
           <div class="presets">${PRESETS.map((p, i) => `<button type="button" class="chip" data-preset="${i}" ${dis}>${esc(t(p))}</button>`).join("")}</div>
@@ -1964,56 +1982,85 @@
     }
 
     function sideIntercept(c, s, r) {
-      if (!can("intercept")) {
-        return `<div class="section"><p class="note neutral"><span class="material-symbols-outlined">lock</span><span>${t("Перехват доступен роли «Старший оператор».")}</span></p></div>`;
-      }
-      const offlineNote = s.link === "offline" ? `<p class="note warn"><span class="material-symbols-outlined">signal_disconnected</span><span>${t("Объект не на связи: перехват выполнится, когда канал восстановится.")}</span></p>` : "";
-      const archiveBlock = `<div class="section stack"><h3><span class="material-symbols-outlined">move_down</span>${t("Перехват архива")}</h3>
-        <p class="muted" style="font-size:12px">${t("Фрагмент архива переносится в СРВИ и становится недоступен на объекте (п. 1.14).")}</p>
-        <button type="button" class="btn outline" id="openArchive"><span class="material-symbols-outlined">move_down</span>${t("Перехватить архив…")}</button>
+      const archive = `<div class="section stack"><h3>Перехват архива</h3>
+        <p class="muted">Выберите камеры и общий период. Копии сохраняются в СРВИ, фрагменты скрываются на объектах.</p>
+        <button type="button" class="btn outline" id="openArchive">Перехватить архив…</button>
       </div>`;
+      const preview = '<button type="button" class="link-btn" id="showSiteView">Что видит оператор объекта</button>';
       if (r) {
-        const parts = [r.live && t("живое видео"), r.archive && t("архив"), r.ptz && t("PTZ")].filter(Boolean).join(", ");
-        return `<div class="section stack"><h3><span class="material-symbols-outlined">shield_lock</span>${t("Перехват действует")}</h3>
+        return `<div class="section stack"><h3>Ограничение доступа</h3>
           <dl class="kv">
-            <dt>${t("Отключено")}</dt><dd>${esc(parts)}</dd>
-            <dt>${t("Для кого")}</dt><dd>${t(r.who === "all" ? "все пользователи" : "ниже «Высокий»")}</dd>
-            <dt>${t("Действует до")}</dt><dd>${r.until ? fmtTime(r.until) : t("до снятия")}</dd>
-            <dt>${t("Основание")}</dt><dd>${esc(td(r.reason))}</dd>
-            <dt>${t("Инициатор")}</dt><dd>${esc(td(r.by))}</dd>
-            <dt>${t("Подмен в раскладках")}</dt><dd>${r.subs}</dd>
+            <dt>Что ограничено</dt><dd>${restrictionKinds(r)}</dd>
+            <dt>Группы</dt><dd>${groupNames(r.groups)}</dd>
+            <dt>${r.pending ? "Статус" : "Подмен в раскладках"}</dt><dd>${r.pending ? "Ожидает связи с объектом" : r.subs}</dd>
+            <dt>Действует до</dt><dd>${fmtDateTime(r.until)}</dd>
+            <dt>Основание</dt><dd>${esc(r.reason)}</dd>
+            <dt>Инициатор</dt><dd>${esc(r.by)}</dd>
           </dl>
           <div class="row wrap">
-            <button type="button" class="btn outline small" data-extend="${r.id}"><span class="material-symbols-outlined">more_time</span>${t("Продлить на 1 час")}</button>
-            <button type="button" class="btn danger small" data-release="${r.id}"><span class="material-symbols-outlined">lock_open</span>${t("Снять перехват")}</button>
-          </div>
-          <button type="button" class="link-btn" style="font-size:12px;color:var(--srvi);align-self:flex-start" id="showSiteView">${t("Показать, что увидит объект")}</button>
-        </div>` + archiveBlock;
+            <button type="button" class="btn outline small" data-extend="${r.id}">Продлить на 1 час</button>
+            <button type="button" class="btn outline small" data-release="${r.id}">Снять ограничение</button>
+          </div>${preview}
+        </div>` + archive;
       }
-      return `<div class="section stack">${offlineNote}<h3><span class="material-symbols-outlined">shield_lock</span>${t("Перехватить камеру")}</h3>
-        <div class="field">${t("Отключить пользователям объекта")}
+      return `<div class="section stack"><h3>Ограничить доступ на объекте</h3>
+        ${s.link === "offline" ? '<p class="note warn">Ограничение ожидает связи с объектом в пределах выбранного срока.</p>' : ""}
+        <fieldset class="field group-picks"><legend>Виды доступа</legend>
           <div class="checks">
-            <label><input type="checkbox" id="rLive" checked /> ${t("Живое видео (п. 1.12)")}</label>
-            <label><input type="checkbox" id="rArchive" /> ${t("Доступ к архиву (п. 1.13)")}</label>
-            <label><input type="checkbox" id="rPtz" ${c.type === "ptz" ? "checked" : "disabled"} /> ${t("Управление PTZ (п. 1.16)")}</label>
+            <label><input type="checkbox" id="rLive" /> Живое видео</label>
+            <label><input type="checkbox" id="rArchive" /> Доступ к архиву</label>
           </div>
-        </div>
-        <div class="stack">
-          <label class="field">${t("Для кого")}
-            <select id="rWho"><option value="all">${t("Все пользователи объекта")}</option><option value="below">${t("Ниже уровня «Высокий»")}</option></select>
-          </label>
-          <label class="field">${t("Срок")}
-            <select id="rTerm"><option value="30">${t("30 минут")}</option><option value="60" selected>${t("1 час")}</option><option value="240">${t("4 часа")}</option><option value="0">${t("До снятия вручную")}</option></select>
-          </label>
-        </div>
-        <label class="field">${t("Основание")}
-          <textarea id="rReason" placeholder="${esc(t("Номер запроса или поручения — хранится только в СРВИ"))}"></textarea>
+        </fieldset>
+        <fieldset class="field group-picks"><legend>Группы на объекте</legend>
+          <div class="checks">${Object.entries(SITE_GROUPS).map(([id, name]) =>
+            `<label><input type="checkbox" name="restrictionGroup" value="${id}" /> ${name}</label>`).join("")}</div>
+        </fieldset>
+        <label class="field">Срок
+          <select id="rTerm"><option value="">Выберите срок</option><option value="30">30 минут</option><option value="60">1 час</option><option value="240">4 часа</option></select>
         </label>
-        <p class="note srvi"><span class="material-symbols-outlined">swap_horiz</span><span>${t("Сейчас на объекте эту камеру смотрят {n} польз. В их раскладках она будет заменена другой доступной камерой в режиме живого видео (п. 1.17).", { n: c.viewers })}
-          <button type="button" class="link-btn" id="showSiteView">${t("Показать, что увидит объект")}</button></span></p>
-        <button type="button" class="btn srvi block" id="doIntercept"><span class="material-symbols-outlined">shield_lock</span>${t("Перехватить")}</button>
-      </div>` + archiveBlock;
+        ${reasonFields("r")}
+        <p class="note warn" id="restrictionError" role="alert" hidden></p>
+        ${preview}
+        <button type="button" class="btn srvi block" id="doIntercept">Ограничить доступ…</button>
+      </div>` + archive;
     }
+
+    function reasonFields(prefix) {
+      return `<div class="stack">
+        <label class="field">Основание
+          <select id="${prefix}ReasonType" data-reason-type="${prefix}">
+            <option value="">Выберите тип основания</option>
+            ${Object.entries(REASON_TYPES).map(([id, name]) => `<option value="${id}">${name}</option>`).join("")}
+            <option value="manual">Указать вручную</option>
+          </select>
+        </label>
+        <label class="field" id="${prefix}ReasonNumberField" hidden>Номер документа
+          <input type="text" id="${prefix}ReasonNumber" maxlength="120" />
+        </label>
+        <label class="field" id="${prefix}ReasonTextField" hidden>Основание вручную
+          <textarea id="${prefix}ReasonText" maxlength="500"></textarea>
+        </label>
+      </div>`;
+    }
+
+    function syncReasonFields(prefix) {
+      const type = $(prefix + "ReasonType").value;
+      $(prefix + "ReasonNumberField").hidden = !type || type === "manual";
+      $(prefix + "ReasonTextField").hidden = type !== "manual";
+    }
+
+    function readReason(prefix) {
+      const type = $(prefix + "ReasonType").value;
+      if (type === "manual") return $(prefix + "ReasonText").value.trim();
+      const number = $(prefix + "ReasonNumber").value.trim();
+      return REASON_TYPES[type] && number ? REASON_TYPES[type] + " № " + number : "";
+    }
+
+    const restrictionKinds = (r) => [r.live && "живое видео", r.archive && "архив"].filter(Boolean).join(", ");
+    const viewersInGroups = (c, groups) => {
+      const groupIds = Object.keys(SITE_GROUPS);
+      return Array.from({ length: c.viewers }, (_, i) => groupIds[i % groupIds.length]).filter((id) => groups.includes(id)).length;
+    };
 
     function eventLabel(e) {
       return t(e.kind === "hit" ? "Совпадение со списком контроля" : e.kind === "pass" ? "Проезд" : e.kind === "object" ? "Оставленный предмет" : e.kind === "crowd" ? "Скопление людей" : "Пересечение линии");
@@ -2038,10 +2085,10 @@
 
     function archStatusBadge(a) {
       const map = {
+        waiting: ["neutral", "Ожидает связи с объектом"],
         copy: ["info", "Копирование в СРВИ"],
         verify: ["info", "Сверка контрольных сумм"],
         hidden: ["srvi", "Скрыт на объекте"],
-        removed: ["srvi", "Изъят с объекта"],
         returning: ["warn", "Возврат на объект"],
         returned: ["ok", "Возвращён"]
       };
@@ -2056,17 +2103,17 @@
       }
       const rRows = state.restrictions.map((r) => {
         const c = cam(r.cam);
-        const parts = [r.live && t("живое видео"), r.archive && t("архив"), r.ptz && t("PTZ")].filter(Boolean).join(", ");
+        const parts = restrictionKinds(r);
         return `<tr>
           <td><strong>${esc(L(c.name))}</strong><span class="sub">${esc(L(site(c.site).name))}</span></td>
           <td>${esc(parts)}</td>
-          <td>${t(r.who === "all" ? "все пользователи" : "ниже «Высокий»")}<span class="sub">${r.until ? fmtTime(r.until) : t("до снятия")}</span></td>
-          <td>${esc(td(r.reason))}<span class="sub">${esc(td(r.by))} · ${fmtTime(r.at)}</span></td>
-          <td>${r.subs}</td>
+          <td>${groupNames(r.groups)}<span class="sub">До ${fmtDateTime(r.until)}</span></td>
+          <td>${esc(r.reason)}<span class="sub">${esc(r.by)} · ${fmtDateTime(r.at)}</span></td>
+          <td>${r.pending ? '<span class="badge neutral">Ожидает связи</span>' : r.subs}</td>
           <td class="actions">
             <button type="button" class="btn small" data-open="${r.cam}">${t("Открыть")}</button>
             <button type="button" class="btn small" data-extend="${r.id}">${t("Продлить")}</button>
-            <button type="button" class="btn small danger" data-release="${r.id}">${t("Снять")}</button>
+            <button type="button" class="btn small" data-release="${r.id}">${t("Снять")}</button>
           </td></tr>`;
       }).join("");
       const aRows = state.archives.map((a) => {
@@ -2074,22 +2121,22 @@
         const busy = ["copy", "verify", "returning"].includes(a.status);
         return `<tr>
           <td><strong>${esc(L(c.name))}</strong><span class="sub">${esc(L(site(c.site).name))}</span></td>
-          <td>${toHHMM(a.from)}–${toHHMM(a.to)}</td>
-          <td>${t(a.mode === "hide" ? "скрытие" : "изъятие")}</td>
+          <td>${fmtDateTime(a.from)} — ${fmtDateTime(a.to)}</td>
+          <td>№ ${a.batch}</td>
           <td>${busy ? `<div class="progress"><div class="bar"><i style="width:${a.progress}%"></i></div><span>${Math.round(a.progress)}%</span></div><span class="sub">${archStatusBadge(a)}</span>` : archStatusBadge(a)}</td>
           <td>${esc(td(a.reason))}<span class="sub">${esc(td(a.by))}</span></td>
           <td class="actions">
             <button type="button" class="btn small" data-open-archive="${a.id}">${t("Открыть")}</button>
-            ${["hidden", "removed"].includes(a.status) ? `<button type="button" class="btn small outline" data-return="${a.id}"><span class="material-symbols-outlined">undo</span>${t("Вернуть на объект")}</button>` : ""}
+            ${a.status === "hidden" ? `<button type="button" class="btn small outline" data-return="${a.id}"><span class="material-symbols-outlined">undo</span>${t("Вернуть на объект")}</button>` : ""}
           </td></tr>`;
       }).join("");
       $("interceptsPage").innerHTML = `
-        <div class="page-head"><div><h1>${t("Активные перехваты")}</h1><p>${t("Отключение живого видео, архива и PTZ для пользователей объектов. Основания и инициаторы хранятся только в СРВИ.")}</p></div></div>
-        <div class="card"><div class="card-h"><h2><span class="material-symbols-outlined">shield_lock</span>${t("Перехваты камер")}</h2></div>
+        <div class="page-head"><div><h1>Перехваты</h1><p>Ограничения для групп пользователей объектов и операции с фрагментами архива.</p></div></div>
+        <div class="card"><div class="card-h"><h2><span class="material-symbols-outlined">shield_lock</span>Ограничения доступа</h2></div>
           <table class="table"><thead><tr><th>${t("Камера")}</th><th>${t("Что отключено")}</th><th>${t("Для кого / до")}</th><th>${t("Основание и инициатор")}</th><th>${t("Подмен в раскладках")}</th><th></th></tr></thead>
           <tbody>${rRows || `<tr class="empty-row"><td colspan="6">${t("Нет активных перехватов")}</td></tr>`}</tbody></table></div>
         <div class="card"><div class="card-h"><h2><span class="material-symbols-outlined">move_down</span>${t("Перехваты архива")}</h2></div>
-          <table class="table"><thead><tr><th>${t("Камера")}</th><th>${t("Период")}</th><th>${t("Режим")}</th><th>${t("Состояние")}</th><th>${t("Основание и инициатор")}</th><th></th></tr></thead>
+          <table class="table"><thead><tr><th>${t("Камера")}</th><th>${t("Период")} · ${esc(timeZone)}</th><th>Операция</th><th>${t("Состояние")}</th><th>${t("Основание и инициатор")}</th><th></th></tr></thead>
           <tbody>${aRows || `<tr class="empty-row"><td colspan="6">${t("Нет перехватов архива")}</td></tr>`}</tbody></table></div>`;
     }
 
@@ -2138,7 +2185,7 @@
         if (!q) return true;
         return [td(e.user), t(e.action), auditObject(e.object), t(ROLES.find((r) => r.id === e.role).name)].join(" ").toLowerCase().includes(q);
       }).map((e) => `<tr>
-          <td>${fmtTime(e.at, true)}</td>
+          <td>${fmtDateTime(e.at)}</td>
           <td><strong>${esc(td(e.user))}</strong><span class="sub">${esc(t(ROLES.find((r) => r.id === e.role).name))}</span></td>
           <td>${esc(t(e.action))}</td>
           <td>${esc(auditObject(e.object))}</td>
@@ -2177,10 +2224,10 @@
         ["1.4", "Живое видео, архив и события аналитики: Мониторинг → раскладка, режим «Архив», вкладка «События»."],
         ["1.10", "Журнал СРВИ: виден только роли «Аудитор». Переключите роль в меню пользователя."],
         ["1.11", "Только браузер: весь интерфейс — веб-страница."],
-        ["1.12, 1.13", "Карточка камеры → «Перехват»: живое видео, архив, PTZ для пользователей объекта."],
-        ["1.14, 1.15", "«Перехват архива…» в карточке камеры; возврат — раздел «Перехваты»."],
-        ["1.16", "Карточка камеры → «Управление»: приоритет СРВИ и закрепление сессии."],
-        ["1.17", "«Показать, что увидит объект» на вкладке «Перехват»."],
+        ["1.12, 1.13", "Карточка камеры → «Перехват»: ограничение живого видео и архива для выбранных групп на определённый срок."],
+        ["1.14, 1.15", "«Перехватить архив…» для нескольких камер за общий период. Результаты и возврат доступны в разделе «Перехваты»."],
+        ["1.16", "Карточка камеры → «Управление»: приоритетная сессия на каждую PTZ-камеру."],
+        ["1.17", "«Что видит оператор объекта» на вкладке «Перехват»."],
         ["1.18", "Дерево объектов: независимые объекты, состояние канала каждого."],
         ["1.19", "Полоса канала у объекта и строка состояния: один поток на камеру, только открытые камеры."],
         ["1.20, 1.21", "Раздел «Архив в СРВИ»: резервирование и выборочная запись."],
@@ -2192,19 +2239,28 @@
 
     function renderSiteView() {
       const c = cam(state.selected);
-      const others = CAMERAS.filter((x) => x.site === c.site && x.id !== c.id && !restrictionOf(x.id));
-      const base = [c.id, ...others.slice(0, 3).map((x) => x.id)];
+      const group = $("siteViewGroup").value;
+      const r = restrictionOf(c.id);
+      const draftGroups = [...document.querySelectorAll('input[name="restrictionGroup"]:checked')].map((input) => input.value);
+      const effective = r || { live: $("rLive")?.checked, archive: $("rArchive")?.checked, groups: draftGroups };
+      const affected = effective.groups.includes(group) && !effective.pending;
+      const available = CAMERAS.filter((x) => x.site === c.site && x.id !== c.id && site(x.site).link !== "offline" &&
+        !state.restrictions.some((restriction) => restriction.cam === x.id && !restriction.pending && restriction.live && restriction.groups.includes(group)));
+      const base = [c.id, ...available.slice(0, 2).map((x) => x.id)];
       while (base.length < 4) base.push(null);
-      const free = CAMERAS.filter((x) => !base.includes(x.id) && !restrictionOf(x.id) && site(x.site).link !== "offline");
-      const replacement = free.find((x) => x.site === c.site) || free[seedOf(c.id) % free.length];
-      const after = base.map((id) => (id === c.id ? (replacement ? replacement.id : null) : id));
+      const free = available.filter((x) => !base.includes(x.id));
+      const replacement = free[Math.floor(Math.random() * free.length)]?.id || null;
+      const replaced = affected && effective.live;
+      const after = replaced ? [replacement, ...base.slice(1)] : base;
       const mini = (ids, swapped) => `<div class="mini-grid">${ids.map((id, i) => id
         ? tileHtml(id, i, { plain: true, mode: "live", cls: swapped && i === 0 ? "swapped" : "" })
-        : `<div class="tile empty"></div>`).join("")}</div>`;
-      $("siteViewNote").textContent = t("Камера «{cam}» перехвачена СРВИ. Слева — раскладка пользователя объекта до перехвата, справа — после.", { cam: L(c.name) });
+        : swapped && i === 0 ? '<div class="tile"><div class="tile-empty">Камера недоступна</div></div>' : '<div class="tile empty"></div>').join("")}</div>`;
+      $("siteViewNote").textContent = r
+        ? r.pending ? "Ограничение ожидает связи с объектом." : "Представление действующего ограничения для выбранной группы."
+        : "Предпросмотр по текущему выбору в форме ограничения.";
       $("siteViewBody").innerHTML = `
-        <figure>${mini(base, false)}<figcaption>${t("До перехвата")}</figcaption></figure>
-        <figure>${mini(after, true)}<figcaption>${t("После перехвата")} · ${replacement ? esc(t("Камера заменена на «{cam}»", { cam: L(replacement.name) })) : ""}</figcaption></figure>`;
+        <figure>${mini(base, false)}<figcaption>До ограничения</figcaption></figure>
+        <figure>${mini(after, replaced)}<figcaption>После ограничения${affected && effective.archive ? " · Архив камеры недоступен" : ""}</figcaption></figure>`;
     }
 
     /* ===================== Действия ===================== */
@@ -2236,69 +2292,144 @@
       renderAll();
     }
 
+    function formError(id, message) {
+      $(id).textContent = message;
+      $(id).hidden = !message;
+    }
+
+    let confirmation;
+    function askToConfirm(title, details, label, action, danger = false) {
+      confirmation = action;
+      $("confirmTitle").textContent = title;
+      $("confirmDetails").innerHTML = details.map((detail) => `<li>${esc(detail)}</li>`).join("");
+      $("confirmAction").textContent = label;
+      $("confirmAction").classList.toggle("danger", danger);
+      $("confirmAction").classList.toggle("srvi", !danger);
+      openModal("modalConfirm");
+    }
+
     function doIntercept() {
+      if (!can("intercept")) return;
       const c = cam(state.selected);
+      if (!c || restrictionOf(c.id)) return;
       const live = $("rLive").checked;
       const archive = $("rArchive").checked;
-      const ptz = $("rPtz").checked;
-      const reason = $("rReason").value.trim();
-      if (!live && !archive && !ptz) { toast(t("Отметьте хотя бы один вид доступа."), "warn", "warning"); return; }
-      if (!reason) { toast(t("Укажите основание перехвата."), "warn", "warning"); $("rReason").focus(); return; }
+      const groups = [...document.querySelectorAll('input[name="restrictionGroup"]:checked')].map((input) => input.value);
       const term = Number($("rTerm").value);
-      const r = { id: "r" + Date.now(), cam: c.id, live, archive, ptz, who: $("rWho").value, until: term ? Date.now() + term * MIN : 0, reason, by: "Смирнов А. В.", subs: live ? c.viewers : 0, at: Date.now() };
-      state.restrictions.push(r);
-      log("Перехват камеры", { cam: c.id });
-      toast(t("Камера перехвачена: {cam}. Подмен в раскладках объекта: {n}.", { cam: L(c.name), n: r.subs }));
-      renderAll();
+      const reason = readReason("r");
+      if (!live && !archive) return formError("restrictionError", "Выберите хотя бы один вид доступа.");
+      if (!groups.length) return formError("restrictionError", "Выберите хотя бы одну группу пользователей.");
+      if (!term) return formError("restrictionError", "Укажите срок ограничения.");
+      if (!reason) return formError("restrictionError", "Выберите тип и укажите номер документа или введите основание вручную.");
+      formError("restrictionError", "");
+      const pending = site(c.site).link === "offline";
+      const r = { cam: c.id, live, archive, groups, reason, pending, by: "Смирнов А. В.", subs: live && !pending ? viewersInGroups(c, groups) : 0 };
+      const details = [L(c.name) + " · " + L(site(c.site).name), groupNames(groups), "Доступ: " + restrictionKinds(r),
+        "Срок: " + term + " мин с подтверждения", "Основание: " + reason, "Подмен в раскладках: " + r.subs];
+      if (pending) details.push("Ожидает связи с объектом в пределах выбранного срока.");
+      askToConfirm("Ограничить доступ на объекте?", details, "Ограничить доступ", () => {
+        if (!can("intercept") || restrictionOf(c.id)) return;
+        const at = Date.now();
+        const entry = { ...r, id: "r" + nextOperationId++, at, until: at + term * MIN };
+        state.restrictions.push(entry);
+        log(pending ? "Ограничение ожидает связи" : "Доступ ограничен", entry);
+        toast(pending ? "Ограничение ожидает связи" : "Доступ ограничен до " + fmtDateTime(entry.until));
+        renderAll();
+      }, groups.length > 1);
     }
 
     function release(id) {
       const r = state.restrictions.find((x) => x.id === id);
-      if (!r) return;
-      state.restrictions = state.restrictions.filter((x) => x.id !== id);
-      log("Снятие перехвата", { cam: r.cam });
-      toast(t("Перехват снят: {cam}. Доступ на объекте восстановлен.", { cam: L(cam(r.cam).name) }), "ok", "lock_open");
-      renderAll();
+      if (!can("intercept") || !r) return;
+      askToConfirm("Снять ограничение доступа?", [L(cam(r.cam).name), groupNames(r.groups), restrictionKinds(r)], "Снять ограничение", () => {
+        if (!can("intercept") || !state.restrictions.includes(r)) return;
+        state.restrictions = state.restrictions.filter((x) => x !== r);
+        log("Ограничение снято", r);
+        toast(r.pending ? "Ожидающее ограничение отменено" : "Доступ выбранных групп восстановлен", "ok", "lock_open");
+        renderAll();
+      });
     }
+
     function extend(id) {
       const r = state.restrictions.find((x) => x.id === id);
-      if (!r) return;
-      r.until = (r.until || Date.now()) + 60 * MIN;
-      log("Продление перехвата", { cam: r.cam });
-      toast(t("Перехват продлён до {time}", { time: fmtTime(r.until) }), "srvi", "more_time");
-      renderAll();
+      if (!can("intercept") || !r) return;
+      const until = r.until + 60 * MIN;
+      askToConfirm("Продлить ограничение на час?", [L(cam(r.cam).name), groupNames(r.groups), "Новый срок: " + fmtDateTime(until)], "Продлить", () => {
+        if (!can("intercept") || !state.restrictions.includes(r) || r.until <= Date.now()) return;
+        r.until = until;
+        log("Ограничение продлено", r);
+        renderAll();
+      });
     }
 
     function openArchiveModal() {
-      const c = cam(state.selected);
-      $("archiveCamLabel").textContent = L(c.name) + " · " + L(site(c.site).name);
-      const end = Math.min(Date.now(), state.mode === "archive" ? state.archiveTime + 10 * MIN : Date.now() - 5 * MIN);
-      $("archFrom").value = toHHMM(end - 30 * MIN);
-      $("archTo").value = toHHMM(end);
-      $("archReason").value = "";
+      if (!can("intercept")) return;
+      $("archiveCameras").innerHTML = SITES.map((s) => `<fieldset class="checks"><legend>${esc(L(s.name))}${s.link === "offline" ? " · нет связи" : ""}</legend>
+        ${CAMERAS.filter((c) => c.site === s.id).map((c) =>
+          `<label><input type="checkbox" name="archiveCamera" value="${c.id}" ${c.id === state.selected ? "checked" : ""} /> ${esc(L(c.name))}</label>`).join("")}
+      </fieldset>`).join("");
+      $("archiveReason").innerHTML = reasonFields("arch");
+      $("archTimeZone").textContent = "Часовой пояс: " + timeZone;
+      const end = state.mode === "archive" ? Math.min(Date.now(), state.archiveTime + 10 * MIN) : Date.now() - 5 * MIN;
+      $("archFrom").value = dateTimeInputValue(end - 30 * MIN);
+      $("archTo").value = dateTimeInputValue(end);
+      formError("archiveError", "");
       openModal("modalArchive");
     }
-    function confirmArchive() {
-      const reason = $("archReason").value.trim();
-      if (!reason) { toast(t("Укажите основание перехвата."), "warn", "warning"); $("archReason").focus(); return; }
-      const from = atTime($("archFrom").value || "00:00");
-      let to = atTime($("archTo").value || "00:10");
-      if (to <= from) to = from + 10 * MIN;
-      const mode = document.querySelector("input[name=archMode]:checked").value;
-      const a = { id: "a" + Date.now(), cam: state.selected, from, to, mode, status: "copy", progress: 0, reason, by: "Смирнов А. В." };
-      state.archives.unshift(a);
-      log("Перехват архива ", { cam: a.cam, from, to });
-      closeModal("modalArchive");
-      toast(t("Перехват архива запущен: {cam}, {from}–{to}", { cam: L(cam(a.cam).name), from: toHHMM(from), to: toHHMM(to) }), "srvi", "move_down");
-      renderAll();
+
+    function archiveOverlap(cams, from, to) {
+      return state.archives.find((a) => cams.includes(a.cam) && a.status !== "returned" && from < a.to && a.from < to);
     }
+
+    function confirmArchive() {
+      if (!can("intercept")) return;
+      const cams = [...$("archiveCameras").querySelectorAll('input:checked')].map((input) => input.value);
+      const from = new Date($("archFrom").value).getTime();
+      const to = new Date($("archTo").value).getTime();
+      const reason = readReason("arch");
+      if (!cams.length) return formError("archiveError", "Выберите хотя бы одну камеру.");
+      if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to || to > Date.now()) {
+        return formError("archiveError", "Укажите прошедший период. Начало должно быть раньше окончания.");
+      }
+      if (!reason) return formError("archiveError", "Выберите тип и номер документа или введите основание вручную.");
+      const conflict = archiveOverlap(cams, from, to);
+      if (conflict) return formError("archiveError", "На камере «" + L(cam(conflict.cam).name) + "» уже есть операция за пересекающийся период.");
+      formError("archiveError", "");
+      askToConfirm("Скрыть фрагменты на объектах после сверки?", [
+        fmtDateTime(from) + " — " + fmtDateTime(to) + " · " + timeZone,
+        ...cams.map((id) => {
+          const s = site(cam(id).site);
+          return L(cam(id).name) + " · " + L(s.name) + (s.link === "offline" ? " · ожидает связи" : "");
+        }),
+        "Основание: " + reason
+      ], "Перехватить архив", () => {
+        if (!can("intercept") || archiveOverlap(cams, from, to)) return;
+        const batch = String(nextOperationId++);
+        const entries = cams.map((id) => ({
+          id: "a" + batch + "-" + id, batch, cam: id, from, to, reason,
+          status: site(cam(id).site).link === "offline" ? "waiting" : "copy", progress: 0, by: "Смирнов А. В."
+        }));
+        state.archives.unshift(...entries);
+        entries.forEach((entry) => log("Перехват архива", entry));
+        closeModal("modalArchive");
+        state.view = "intercepts";
+        renderAll();
+      });
+    }
+
     function returnArchive(id) {
       const a = state.archives.find((x) => x.id === id);
-      if (!a) return;
-      a.status = "returning";
-      a.progress = a.mode === "hide" ? 90 : 0;
-      log("Возврат архива", { cam: a.cam, from: a.from, to: a.to });
-      renderAll();
+      if (!can("intercept") || a?.status !== "hidden") return;
+      askToConfirm("Восстановить доступ к фрагменту?", [
+        L(cam(a.cam).name), fmtDateTime(a.from) + " — " + fmtDateTime(a.to),
+        "На объекте будет снято скрытие фрагмента."
+      ], "Восстановить доступ", () => {
+        if (!can("intercept") || a.status !== "hidden") return;
+        a.status = "returning";
+        a.progress = 0;
+        log("Запрошен возврат доступа к архиву", a);
+        renderAll();
+      });
     }
 
     function openJobModal() {
@@ -2337,8 +2468,19 @@
       renderAll();
     }
 
+    function takePtzSession(id) {
+      const session = activePtzSession(id);
+      if (!ptzAvailable(cam(id)) || !ptzCanTake(session)) return false;
+      if (session?.role !== state.role) {
+        state.ptzSessions[id] = { role: state.role, until: Date.now() + PTZ_SESSION_MINUTES * MIN };
+        log("Открыта приоритетная PTZ-сессия", { cam: id });
+      }
+      return true;
+    }
+
     function ptz(dir) {
       const id = state.selected;
+      if (!takePtzSession(id)) return;
       const v = state.ptzView[id] || { pan: 0, tilt: 0, zoom: 1 };
       if (dir === "left") v.pan += 24;
       if (dir === "right") v.pan -= 24;
@@ -2348,97 +2490,184 @@
       if (dir === "out") v.zoom = Math.max(1, v.zoom - 0.2);
       if (dir === "home") { v.pan = 0; v.tilt = 0; v.zoom = 1; }
       state.ptzView[id] = v;
-      state.ptzActive = id;
       renderStage();
       renderSide();
     }
+
     function preset(i) {
+      const id = state.selected;
+      if (!takePtzSession(id)) return;
       const presets = [{ pan: 0, tilt: 0, zoom: 1.6 }, { pan: 60, tilt: -10, zoom: 1.4 }, { pan: 0, tilt: 0, zoom: 1 }, { pan: -50, tilt: 10, zoom: 1.8 }];
-      state.ptzView[state.selected] = { ...presets[i] };
-      state.ptzActive = state.selected;
+      state.ptzView[id] = { ...presets[i] };
       renderStage();
       renderSide();
     }
-    function togglePtzLock() {
+
+    function extendPtzSession() {
       const id = state.selected;
-      if (state.ptzLock && state.ptzLock.cam === id && state.ptzLock.until > Date.now()) {
-        state.ptzLock = null;
-        log("Снятие закрепления PTZ", { cam: id });
-        toast(t("Закрепление снято"), "ok", "lock_open");
-      } else {
-        state.ptzLock = { cam: id, until: Date.now() + 30 * MIN };
-        state.ptzActive = id;
-        log("Закрепление PTZ", { cam: id });
-        toast(t("Управление закреплено до {time}", { time: fmtTime(state.ptzLock.until) }), "srvi", "lock");
-      }
+      const session = activePtzSession(id);
+      if (!ptzAvailable(cam(id)) || session?.role !== state.role) return;
+      session.until += PTZ_EXTENSION_MINUTES * MIN;
+      log("PTZ-сессия продлена", { cam: id });
       renderSide();
-      renderStatus();
+    }
+
+    function endPtzSession() {
+      const id = state.selected;
+      if (activePtzSession(id)?.role !== state.role) return;
+      delete state.ptzSessions[id];
+      log("PTZ-сессия завершена", { cam: id });
+      renderSide();
+    }
+
+    function openLayoutWindow() {
+      if (!can("monitor")) return;
+      const url = new URL(location.href);
+      url.hash = new URLSearchParams({ layout: state.layout, tiles: state.tiles.join(","),
+        mode: state.mode, at: state.archiveTime, playing: state.playing ? "1" : "0" }).toString();
+      const popup = window.open("", "_blank", "popup,width=1200,height=800");
+      if (!popup) return toast("Разрешите всплывающие окна, чтобы открыть раскладку.", "warn", "warning");
+      popup.opener = null;
+      popup.location.replace(url.href);
+    }
+
+    function applyWindowLayout() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const layout = Number(params.get("layout"));
+      const tiles = params.get("tiles")?.split(",");
+      if (![1, 4, 9].includes(layout) || tiles?.length !== state.tiles.length) return;
+      state.layout = layout;
+      state.tiles = tiles.map((id) => cam(id) ? id : null);
+      state.selected = state.tiles.slice(0, layout).find(Boolean) || null;
+      state.mode = params.get("mode") === "archive" ? "archive" : "live";
+      const at = Number(params.get("at"));
+      if (at > 0 && at <= Date.now()) state.archiveTime = at;
+      state.playing = state.mode === "archive" && params.get("playing") === "1";
+      state.restrictions = [];
+      state.archives = [];
+      state.jobs = [];
+      document.documentElement.dataset.layoutWindow = "";
+    }
+
+    const modalTriggers = new Map();
+    function syncModalFocus() {
+      const open = [...document.querySelectorAll(".modal:not([hidden])")];
+      document.querySelector(".app").inert = open.length > 0;
+      open.forEach((modal, index) => { modal.inert = index !== open.length - 1; });
     }
 
     function openModal(id) {
+      modalTriggers.set(id, document.activeElement);
       $(id).hidden = false;
-      const f = $(id).querySelector("input, select, textarea, button");
-      if (f) f.focus();
+      syncModalFocus();
+      $(id).querySelector("input, select, textarea, button")?.focus();
     }
-    function closeModal(id) { $(id).hidden = true; }
+
+    function closeModal(id) {
+      const modal = $(id);
+      modal.hidden = true;
+      modal.inert = false;
+      if (id === "modalConfirm") confirmation = null;
+      syncModalFocus();
+      const trigger = modalTriggers.get(id);
+      modalTriggers.delete(id);
+      if (trigger?.isConnected && !trigger.closest("[inert]")) trigger.focus();
+    }
 
     /* ===================== Таймеры ===================== */
     function tick() {
-      $("clock").textContent = fmtTime(Date.now(), true);
-      let dirty = false;
-      state.archives.forEach((a) => {
+      const now = Date.now();
+      $("clock").textContent = fmtTime(now, true);
+      let archiveChanged = false;
+      let visibilityChanged = false;
+      for (const a of state.archives) {
+        if (site(cam(a.cam).site).link === "offline") continue;
+        if (a.status === "waiting") a.status = "copy";
         if (a.status === "copy") {
           a.progress = Math.min(100, a.progress + 9);
-          if (a.progress >= 100) { a.status = "verify"; a.progress = 0; }
-          dirty = true;
+          if (a.progress === 100) { a.status = "verify"; a.progress = 0; }
+          archiveChanged = true;
         } else if (a.status === "verify") {
           a.progress = Math.min(100, a.progress + 34);
-          if (a.progress >= 100) {
-            a.status = a.mode === "hide" ? "hidden" : "removed";
-            a.progress = 100;
-            toast(t(a.mode === "hide" ? "Фрагмент {cam} {from}–{to} скрыт на объекте" : "Фрагмент {cam} {from}–{to} изъят с объекта", { cam: L(cam(a.cam).name), from: toHHMM(a.from), to: toHHMM(a.to) }), "srvi", "shield_lock");
+          if (a.progress === 100) {
+            a.status = "hidden";
+            log("Фрагмент скрыт на объекте", a, "Система");
+            visibilityChanged = true;
           }
-          dirty = true;
+          archiveChanged = true;
         } else if (a.status === "returning") {
-          a.progress = Math.min(100, a.progress + 10);
-          if (a.progress >= 100) {
-            a.status = "returned";
-            toast(t("Фрагмент возвращён на объект, доступ восстановлен"), "ok", "undo");
-          }
-          dirty = true;
+          a.status = "returned";
+          a.progress = 100;
+          log("Доступ к фрагменту восстановлен", a, "Система");
+          visibilityChanged = true;
+          archiveChanged = true;
         }
-      });
-      state.jobs.forEach((j) => {
-        if (j.status === "running" && site(j.site).link !== "offline") {
-          j.progress = Math.min(100, j.progress + 1.5);
-          j.gb += 0.12 * (j.limit || 4);
-          if (j.progress >= 100) j.status = "done";
-          dirty = true;
-        }
-      });
-      const now = Date.now();
-      const expired = state.restrictions.filter((r) => r.until && r.until <= now);
-      if (expired.length) {
-        state.restrictions = state.restrictions.filter((r) => !expired.includes(r));
-        expired.forEach((r) => log("Снятие перехвата", { cam: r.cam }, "Система"));
-        dirty = true;
       }
+
+      let restrictionChanged = false;
+      state.restrictions = state.restrictions.filter((r) => {
+        if (r.until <= now) {
+          log("Срок ограничения истёк", r, "Система");
+          restrictionChanged = true;
+          return false;
+        }
+        if (r.pending && site(cam(r.cam).site).link !== "offline") {
+          r.pending = false;
+          r.subs = r.live ? viewersInGroups(cam(r.cam), r.groups) : 0;
+          log("Доступ ограничен", r, "Система");
+          restrictionChanged = true;
+        }
+        return true;
+      });
+
+      let selectedPtzExpired = false;
+      for (const [id, session] of Object.entries(state.ptzSessions)) {
+        if (session.until > now) continue;
+        delete state.ptzSessions[id];
+        log("PTZ-сессия истекла", { cam: id }, "Система");
+        if (id === state.selected) selectedPtzExpired = true;
+      }
+
+      let jobsChanged = false;
+      for (const j of state.jobs) {
+        if (j.status !== "running" || site(j.site).link === "offline") continue;
+        j.progress = Math.min(100, j.progress + 1.5);
+        j.gb += 0.12 * (j.limit || 4);
+        if (j.progress >= 100) j.status = "done";
+        jobsChanged = true;
+      }
+
+      let playbackChanged = false;
       if (state.mode === "archive" && state.playing) {
-        state.archiveTime = Math.min(now, state.archiveTime + 1000);
+        const previous = state.archiveTime;
+        state.archiveTime = Math.min(now, previous + 1000);
+        state.playing = state.archiveTime < now;
+        playbackChanged = !state.playing || dayStart(previous) !== dayStart(state.archiveTime) ||
+          state.archives.some((a) => ["hidden", "returning"].includes(a.status) &&
+            [a.from, a.to].some((boundary) => previous < boundary && boundary <= state.archiveTime));
+        const start = dayStart(state.archiveTime);
         $("tlTime").textContent = fmtTime(state.archiveTime, true);
-        $("tlCursor").style.left = ((state.archiveTime - dayStart()) / (24 * 60 * MIN)) * 100 + "%";
+        $("tlCursor").style.left = ((state.archiveTime - start) / (nextDay(start) - start)) * 100 + "%";
       }
       if (state.mode === "live" || state.playing) {
         document.querySelectorAll("#grid .hud.bottom span:last-child").forEach((el) => {
           if (el.textContent) el.textContent = fmtTime(state.mode === "archive" ? state.archiveTime : now, true);
         });
       }
-      if (dirty) {
+      if (visibilityChanged || playbackChanged || restrictionChanged) renderStage();
+      if (restrictionChanged) {
+        renderTree();
+        if (state.tab !== "intercept" || !$("rTerm")) renderSide();
+        if (!$("modalSiteView").hidden) renderSiteView();
+      }
+      if (selectedPtzExpired && state.tab === "control") renderSide();
+      if (archiveChanged || restrictionChanged) {
         renderNav();
         if (state.view === "intercepts") renderIntercepts();
-        if (state.view === "jobs") renderJobs();
         renderStatus();
       }
+      if (jobsChanged && state.view === "jobs") renderJobs();
+      if (state.view === "audit" && (visibilityChanged || restrictionChanged || selectedPtzExpired) && document.activeElement?.id !== "auditSearch") renderAudit();
     }
 
     function newEvent() {
@@ -2460,7 +2689,6 @@
         state.view = b.dataset.view;
         renderAll();
       });
-      $("langSelect").addEventListener("change", (ev) => applyLang(ev.target.value));
       $("themeToggle").addEventListener("click", () => applyTheme(state.theme === "light" ? "dark" : "light"));
       $("helpBtn").addEventListener("click", () => { renderHelp(); openModal("modalHelp"); });
 
@@ -2515,6 +2743,7 @@
         if (state.layout === 1 && state.selected) state.tiles[0] = state.selected;
         renderAll();
       });
+      $("openLayoutWindow").addEventListener("click", openLayoutWindow);
       $("modeSeg").addEventListener("click", (ev) => {
         const b = ev.target.closest("[data-mode]");
         if (!b) return;
@@ -2524,10 +2753,17 @@
         renderAll();
       });
       $("tlPlay").addEventListener("click", () => { state.playing = !state.playing; renderStage(); });
+      $("tlDate").addEventListener("change", () => {
+        const selected = new Date($("tlDate").value + "T" + toHHMM(state.archiveTime)).getTime();
+        if (Number.isFinite(selected)) state.archiveTime = Math.min(Date.now(), selected);
+        renderStage();
+      });
       $("tlTrack").addEventListener("click", (ev) => {
         const rect = $("tlTrack").getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
-        state.archiveTime = Math.min(Date.now(), dayStart() + ratio * 24 * 60 * MIN);
+        const start = dayStart(state.archiveTime);
+        const end = nextDay(start);
+        state.archiveTime = Math.min(Date.now(), end - 1, start + ratio * (end - start));
         renderStage();
       });
       $("sideSeg").addEventListener("click", (ev) => {
@@ -2541,10 +2777,17 @@
         if (p) return ptz(p.dataset.ptz);
         const pr = ev.target.closest("[data-preset]");
         if (pr) return preset(Number(pr.dataset.preset));
-        if (ev.target.closest("#ptzLockBtn")) return togglePtzLock();
+        if (ev.target.closest("#ptzExtend")) return extendPtzSession();
+        if (ev.target.closest("#ptzEnd")) return endPtzSession();
         if (ev.target.closest("#doIntercept")) return doIntercept();
         if (ev.target.closest("#openArchive")) return openArchiveModal();
-        if (ev.target.closest("#showSiteView")) { renderSiteView(); return openModal("modalSiteView"); }
+        if (ev.target.closest("#showSiteView")) {
+          const groups = restrictionOf(state.selected)?.groups ||
+            [...document.querySelectorAll('input[name="restrictionGroup"]:checked')].map((input) => input.value);
+          $("siteViewGroup").value = groups[0] || Object.keys(SITE_GROUPS)[0];
+          renderSiteView();
+          return openModal("modalSiteView");
+        }
         const rel = ev.target.closest("[data-release]");
         if (rel) return release(rel.dataset.release);
         const ext = ev.target.closest("[data-extend]");
@@ -2577,7 +2820,8 @@
           const a = state.archives.find((x) => x.id === oa.dataset.openArchive);
           state.view = "monitor";
           state.mode = "archive";
-          state.archiveTime = a.from + 2 * MIN;
+          state.archiveTime = a.from;
+          state.playing = false;
           return selectCam(a.cam, true);
         }
       });
@@ -2604,30 +2848,42 @@
       });
 
       $("archConfirm").addEventListener("click", confirmArchive);
+      $("siteViewGroup").innerHTML = Object.entries(SITE_GROUPS).map(([id, name]) => `<option value="${id}">${name}</option>`).join("");
+      $("siteViewGroup").addEventListener("change", renderSiteView);
+      $("confirmAction").addEventListener("click", () => {
+        const action = confirmation;
+        closeModal("modalConfirm");
+        action?.();
+      });
+      document.addEventListener("change", (ev) => {
+        if (ev.target.dataset.reasonType) syncReasonFields(ev.target.dataset.reasonType);
+      });
       $("jobConfirm").addEventListener("click", confirmJob);
       $("jobSite").addEventListener("change", fillJobCams);
       document.querySelectorAll("input[name=jobType]").forEach((r) => r.addEventListener("change", syncJobType));
       document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
       document.querySelectorAll(".modal").forEach((m) => m.addEventListener("click", (ev) => { if (ev.target === m) closeModal(m.id); }));
       document.addEventListener("keydown", (ev) => {
-        if (ev.key === "Escape") document.querySelectorAll(".modal:not([hidden])").forEach((m) => closeModal(m.id));
+        if (ev.key === "Escape") {
+          const modal = [...document.querySelectorAll(".modal:not([hidden])")].at(-1);
+          if (modal) closeModal(modal.id);
+        }
       });
     }
 
     /* ===================== Запуск ===================== */
     collectStatic();
     let savedTheme = "dark";
-    let savedLang = "ru";
     try {
       savedTheme = localStorage.getItem("srvi-theme") || "dark";
-      savedLang = localStorage.getItem("srvi-lang") || "ru";
     } catch (e) { /* приватный режим */ }
     state.theme = savedTheme;
+    applyWindowLayout();
     bind();
-    applyLang(savedLang);
+    applyLang("ru");
     tick();
     setInterval(tick, 1000);
-    setInterval(newEvent, 9000);
+    if (!document.documentElement.hasAttribute("data-layout-window")) setInterval(newEvent, 9000);
   })();
   </script>
 </body>
